@@ -9,7 +9,7 @@
     <title>❤ This is for you ❤</title>
     <style>
       /* 引导弹框 */
-      。guide-popup {
+      .guide-popup {
         position: fixed;
         top: 50%;
         left: 50%;
@@ -24,14 +24,14 @@
         text-align: center;
         box-sizing: border-box;
       }
-      。guide-popup p {
+      .guide-popup p {
         font-family: "楷体", "KaiTi", serif;
         font-size: 18px;
         color: #333;
         margin: 0 0 20px 0;
         line-height: 1.5;
       }
-      。guide-btn {
+      .guide-btn {
         padding: 10px 30px;
         background: #ff8ba7;
         color: #fff;
@@ -62,12 +62,12 @@
         color: #333;
         z-index: 9999;
         box-sizing: border-box;
-        transition: all 1.2s cubic-bezier(0.17, 0.67, 0.83, 0.67); /* 爆炸动画更快更猛 */
+        transition: all 1.2s cubic-bezier(0.17, 0.67, 0.83, 0.67);
       }
       .popup.gather {
         transform: scale(0.3);
         opacity: 0.8;
-        transition: all 1.5s cubic-bezier(0.34, 1.56, 0.64, 1); /* 聚集动画平滑 */
+        transition: all 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
       }
       .popup.explode {
         transform: scale(1.8) translate(var(--x, 0), var(--y, 0));
@@ -130,7 +130,7 @@
         padding: 10px 30px;
         border-radius: 50px;
         box-shadow: 0 3px 10px rgba(255, 107, 143, 0.3);
-        transition: all 2s ease-out; /* 文字消失动画时长 */
+        transition: all 2s ease-out;
         position: relative;
       }
       /* 文字从上到下消失的效果 */
@@ -138,7 +138,105 @@
         background: transparent;
         box-shadow: none;
         opacity: 0;
-        transform: translateY(50px); /* 向下移动一点再消失 */
+        transform: translateY(50px);
+      }
+
+      /* 大爱心容器 */
+      #big-heart-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10005;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 1.5s ease;
+      }
+      #big-heart-container.show {
+        opacity: 1;
+      }
+      .big-heart {
+        font-size: 120px;
+        color: #ff4d79;
+        animation: heartbeat 1.5s ease-in-out infinite;
+        filter: drop-shadow(0 0 20px rgba(255, 77, 121, 0.5));
+        position: relative;
+      }
+      /* 移动端调整大爱心大小 */
+      @media (max-width: 768px) {
+        .big-heart {
+          font-size: 80px;
+        }
+      }
+      @keyframes heartbeat {
+        0% { transform: scale(1); }
+        25% { transform: scale(1.1); }
+        40% { transform: scale(1); }
+        60% { transform: scale(1.15); }
+        100% { transform: scale(1); }
+      }
+
+      /* 星星容器 */
+      #stars-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10004;
+        pointer-events: none;
+      }
+      .star {
+        position: absolute;
+        color: #ffd700;
+        animation: twinkle 2s ease-in-out infinite;
+        font-size: 20px;
+      }
+      @keyframes twinkle {
+        0%, 100% { opacity: 0; transform: scale(0.5); }
+        50% { opacity: 1; transform: scale(1); }
+      }
+      .star.falling {
+        animation: fall linear forwards, twinkle 2s ease-in-out infinite;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(100vh) rotate(360deg);
+        }
+      }
+
+      /* 最终文字 */
+      .final-text {
+        position: absolute;
+        bottom: 20%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: "楷体", "KaiTi", serif;
+        font-size: 28px;
+        color: #ff4d79;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        animation: fadeInUp 2s ease-out forwards;
+        animation-delay: 1s;
+      }
+      @media (max-width: 768px) {
+        .final-text {
+          font-size: 22px;
+        }
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateX(-50%) translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+        }
       }
 
       @keyframes fadeIn {
@@ -157,6 +255,8 @@
         overflow: hidden;
         background: #fff;
         touch-action: manipulation;
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
       }
     </style>
   </head>
@@ -174,6 +274,13 @@
     <div class="boy-scene" id="boyScene">
       <div class="boy-text" id="happyText">开心最重要！</div>
     </div>
+    <!-- 大爱心容器（默认隐藏） -->
+    <div id="big-heart-container">
+      <div class="big-heart">❤️</div>
+      <div class="final-text">永远爱你 ❤️</div>
+    </div>
+    <!-- 星星容器 -->
+    <div id="stars-container"></div>
 
     <script>
       const baseTips = [
@@ -250,12 +357,28 @@
         "#ff8ba7", "#ff6b8f", "#ff4d79", "#ff9aa2", "#ff7b7b",
         "#ffcdcd", "#ff9e9e", "#ff6e6e", "#ffb3ba", "#ff5e6c"
       ];
-      const centerX = window.innerWidth / 2;
-      const centerY = window.innerHeight / 2;
+      
+      // 检测设备类型
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      
+      // 根据设备类型调整参数
+      const windowCount = isMobile ? 80 : 160; // 移动端减少弹窗数量
+      const popupInterval = isMobile ? 100 : 70; // 移动端增加生成间隔
+      
+      let centerX = window.innerWidth / 2;
+      let centerY = window.innerHeight / 2;
       let popups = [];
       const boyScene = document.getElementById("boyScene");
       const happyText = document.getElementById("happyText");
       const heartsContainer = document.getElementById("hearts-container");
+      const bigHeartContainer = document.getElementById("big-heart-container");
+      const starsContainer = document.getElementById("stars-container");
+
+      // 监听窗口大小变化
+      window.addEventListener('resize', () => {
+        centerX = window.innerWidth / 2;
+        centerY = window.innerHeight / 2;
+      });
 
       // 预加载小男孩图片
       function preloadBoyImage() {
@@ -276,8 +399,8 @@
 
         const screenWidth = window.innerWidth;
         const screenHeight = window.innerHeight;
-        const popupWidth = 140;
-        const popupHeight = 55;
+        const popupWidth = isMobile ? 120 : 140; // 移动端减小弹窗宽度
+        const popupHeight = isMobile ? 45 : 55; // 移动端减小弹窗高度
         const x = Math.random() * (screenWidth - popupWidth);
         const y = Math.random() * (screenHeight - popupHeight);
 
@@ -286,6 +409,11 @@
         popup.style.left = `${x}px`;
         popup.style.top = `${y}px`;
         popup.style.animation = "fadeIn 0.5s ease-out";
+        
+        // 移动端调整字体大小
+        if (isMobile) {
+          popup.style.fontSize = "14px";
+        }
 
         document.body.appendChild(popup);
         return popup;
@@ -294,8 +422,8 @@
       // 聚集动画：所有弹窗聚到中心
       function gatherPopups() {
         popups.forEach((popup) => {
-          popup.style.left = `${centerX - 70}px`; // 弹窗中心对齐屏幕中心
-          popup.style.top = `${centerY - 27.5}px`;
+          popup.style.left = `${centerX - (isMobile ? 60 : 70)}px`; // 弹窗中心对齐屏幕中心
+          popup.style.top = `${centerY - (isMobile ? 22.5 : 27.5)}px`;
           popup.classList.add("gather");
         });
       }
@@ -307,9 +435,9 @@
           const initX = parseFloat(popup.dataset.initX);
           const initY = parseFloat(popup.dataset.initY);
           // 计算从中心到初始位置的反向偏移（最大化爆炸扩散）
-          const offsetX = (initX - centerX + 70) * (1.2 + Math.random() * 0.8);
+          const offsetX = (initX - centerX + (isMobile ? 60 : 70)) * (1.2 + Math.random() * 0.8);
           const offsetY =
-            (initY - centerY + 27.5) * (1.2 + Math.random() * 0.8);
+            (initY - centerY + (isMobile ? 22.5 : 27.5)) * (1.2 + Math.random() * 0.8);
           popup.style.setProperty("--x", `${offsetX}px`);
           popup.style.setProperty("--y", `${offsetY}px`);
           popup.classList.remove("gather");
@@ -339,13 +467,14 @@
 
         // 生成花朵粒子（中心爆炸，多波次）- 减慢衰减速度，降低重力
         function createFlowers() {
-          // 第一波：中心密集爆炸（250朵花）
-          for (let i = 0; i < 250; i++) {
+          // 第一波：中心密集爆炸（移动端减少数量）
+          const firstWaveCount = isMobile ? 150 : 250;
+          for (let i = 0; i < firstWaveCount; i++) {
             const angle = Math.random() * Math.PI * 2; // 360度随机方向
             const speed = 1.5 + Math.random() * 4; // 降低初始速度（原2+5）
             const color =
               flowerColors[Math.floor(Math.random() * flowerColors.length)];
-            const size = 8 + Math.random() * 6; // 花朵大小不变
+            const size = isMobile ? 6 + Math.random() * 4 : 8 + Math.random() * 6; // 移动端减小花朵大小
             const petalCount = 6 + Math.floor(Math.random() * 3); // 花瓣数量不变
 
             flowers.push({
@@ -362,14 +491,15 @@
             });
           }
 
-          // 第二波：延迟300ms再炸一波（150朵花），爆炸范围更大
+          // 第二波：延迟300ms再炸一波（移动端减少数量）
+          const secondWaveCount = isMobile ? 100 : 150;
           setTimeout(() => {
-            for (let i = 0; i < 150; i++) {
+            for (let i = 0; i < secondWaveCount; i++) {
               const angle = Math.random() * Math.PI * 2;
               const speed = 2 + Math.random() * 5; // 降低初始速度（原3+6）
               const color =
                 flowerColors[Math.floor(Math.random() * flowerColors.length)];
-              const size = 7 + Math.random() * 5;
+              const size = isMobile ? 5 + Math.random() * 4 : 7 + Math.random() * 5;
               const petalCount = 6 + Math.floor(Math.random() * 3);
 
               flowers.push({
@@ -486,6 +616,10 @@
         animateFlowers();
         setTimeout(() => {
           boyScene.classList.add("show");
+          // 移动端调整文字大小
+          if (isMobile) {
+            happyText.style.fontSize = "20px";
+          }
           // 文字显示2秒后，开始消失并生成爱心
           setTimeout(() => {
             happyText.classList.add("fade-out");
@@ -496,16 +630,17 @@
 
       // 生成小爱心并自然飘落（微调时长，和花朵同步）
       function generateHearts() {
-        const heartCount = 200; // 爱心数量不变
+        const heartCount = isMobile ? 100 : 200; // 移动端减少爱心数量
         const textRect = happyText.getBoundingClientRect();
         const textCenterX = textRect.left + textRect.width / 2;
         const textCenterY = textRect.top + textRect.height / 2;
+        let heartsCompleted = 0;
 
         // 生成单个爱心
         function createHeart() {
           const heart = document.createElement("div");
           heart.style.position = "absolute";
-          heart.style.fontSize = `${8 + Math.random() * 6}px`; // 爱心大小随机
+          heart.style.fontSize = `${(isMobile ? 6 : 8) + Math.random() * (isMobile ? 4 : 6)}px`; // 移动端减小爱心大小
           heart.style.color = heartColors[Math.floor(Math.random() * heartColors.length)];
           heart.style.opacity = "0";
           heart.style.transition = "opacity 0.5s ease";
@@ -525,9 +660,9 @@
 
             // 飘落动画（微调参数，和花朵同步结束）
             const fallDuration = 4.5 + Math.random() * 1.5; // 延长飘落时长（原3+2）
-            const swingAmplitude = 8 + Math.random() * 12; // 减少摆动幅度（原10+15），更平稳
+            const swingAmplitude = isMobile ? 5 + Math.random() * 8 : 8 + Math.random() * 12; // 移动端减少摆动幅度
             const rotateAngle = Math.random() * 360; // 随机旋转角度
-            const speedY = 8 + Math.random() * 6; // 减慢下落速度（原10+8）
+            const speedY = isMobile ? 6 + Math.random() * 4 : 8 + Math.random() * 6; // 移动端减慢下落速度
 
             let startTime = null;
             function animateHeart(timestamp) {
@@ -551,6 +686,11 @@
               } else {
                 // 动画结束，移除爱心
                 heart.remove();
+                heartsCompleted++;
+                // 所有爱心动画结束后，显示大爱心和星星
+                if (heartsCompleted === heartCount) {
+                  setTimeout(showFinalScene, 500);
+                }
               }
             }
 
@@ -564,21 +704,80 @@
         }
       }
 
-      // 完整流程：引导→生成→聚集→同步爆炸→显示小男孩→文字消失→爱心飘落
+      // 显示最终场景：大爱心和星星
+      function showFinalScene() {
+        // 隐藏小男孩场景
+        boyScene.classList.remove("show");
+        
+        // 显示大爱心
+        bigHeartContainer.classList.add("show");
+        
+        // 开始生成星星
+        generateStars();
+      }
+
+      // 生成掉落的星星
+      function generateStars() {
+        const starSymbols = ["✨", "⭐", "🌟", "💫", "✦"];
+        
+        function createStar() {
+          const star = document.createElement("div");
+          star.className = "star";
+          star.textContent = starSymbols[Math.floor(Math.random() * starSymbols.length)];
+          
+          // 随机初始位置（从顶部开始）
+          const startX = Math.random() * window.innerWidth;
+          star.style.left = `${startX}px`;
+          star.style.top = "-30px";
+          
+          // 随机大小
+          const size = isMobile ? 12 + Math.random() * 12 : 15 + Math.random() * 15;
+          star.style.fontSize = `${size}px`;
+          
+          // 随机颜色
+          const colors = ["#ffd700", "#ffed4e", "#fff59d", "#ffeb3b", "#ffc107"];
+          star.style.color = colors[Math.floor(Math.random() * colors.length)];
+          
+          // 随机下落时间
+          const fallDuration = 3 + Math.random() * 4;
+          star.style.animationDuration = `${fallDuration}s, 2s`;
+          
+          // 添加掉落动画
+          star.classList.add("falling");
+          
+          starsContainer.appendChild(star);
+          
+          // 动画结束后移除星星
+          setTimeout(() => {
+            star.remove();
+          }, fallDuration * 1000);
+        }
+        
+        // 持续生成星星
+        const starInterval = setInterval(() => {
+          createStar();
+        }, isMobile ? 400 : 300);
+        
+        // 30秒后停止生成星星
+        setTimeout(() => {
+          clearInterval(starInterval);
+        }, 30000);
+      }
+
+      // 完整流程：引导→生成→聚集→同步爆炸→显示小男孩→文字消失→爱心飘落→大爱心和星星
       function startPopup() {
         document.getElementById("guidePopup").style.display = "none";
         popups = [];
 
-        // 生成100个弹窗（优化数量，避免手机卡顿）
-        const windowCount = 160;
+        // 生成弹窗（根据设备类型调整数量和间隔）
         for (let i = 0; i < windowCount; i++) {
           setTimeout(() => {
             const popup = createPopup();
             popups.push(popup);
-          }, i * 70);
+          }, i * popupInterval);
         }
 
-        const totalGenerateTime = windowCount * 70; // 10秒生成完所有弹窗
+        const totalGenerateTime = windowCount * popupInterval;
         setTimeout(gatherPopups, totalGenerateTime + 800); // 生成后延迟0.8秒开始聚集
         setTimeout(syncExplode, totalGenerateTime + 800 + 1800); // 聚集1.8秒后，同步触发爆炸
       }
@@ -595,4 +794,3 @@
     </script>
   </body>
 </html>
-
